@@ -47,11 +47,16 @@ def trigger_onsets(
     max_len: int | None = None,
     skip: int = 0,
 ) -> NDArray[np.int64]:
-    """Trigger windows as (n, 2) array of [on, off] sample indices, as ObsPy trigger_onset does.
+    """Trigger windows as (n, 2) array of [on, off] sample indices.
 
     A trigger opens at the first sample above thr_on and closes at the first later sample below
     thr_off. A trigger still open at the end closes at the last sample. max_len (samples)
-    force-closes longer triggers. Samples before skip never open a trigger.
+    force-closes longer triggers, and the next trigger can open right after one. Samples before
+    skip never open a trigger.
+
+    This is not identical to ObsPy trigger_onset. ObsPy compares with >=, ends a trigger at the
+    last sample at or above thr_off, and does not reopen after a max_len force-close while the
+    signal stays above thr_on. Window ends can differ by one sample.
     """
     arr = np.asarray(cft, dtype=np.float64, order="C")
     if arr.ndim != 1:

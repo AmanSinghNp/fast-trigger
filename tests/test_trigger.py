@@ -67,6 +67,17 @@ def test_values_between_thresholds_keep_trigger_open():
     assert result.tolist() == [[1, 5]]
 
 
+def test_sample_equal_to_thr_on_does_not_open_trigger():
+    result = trigger_onsets([0.0, 1.5, 0.0], thr_on=1.5, thr_off=0.5)
+    assert result.shape == (0, 2)
+
+
+def test_sample_equal_to_thr_off_does_not_close_trigger():
+    cft = [0.0, 2.0, 0.5, 0.0]
+    result = trigger_onsets(cft, thr_on=1.5, thr_off=0.5)
+    assert result.tolist() == [[1, 3]]
+
+
 def test_multiple_triggers_next_opens_after_previous_closes():
     cft = [2.0, 0.9, 0.0, 2.0, 2.0, 0.0, 0.0, 2.0]
     result = trigger_onsets(cft, thr_on=1.5, thr_off=0.5)

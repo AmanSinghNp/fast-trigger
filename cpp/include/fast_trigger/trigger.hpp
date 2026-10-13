@@ -15,10 +15,11 @@ struct TriggerWindow {
 };
 
 /**
- * Find trigger windows in a characteristic function (ObsPy trigger_onset semantics)
+ * Find trigger windows in a characteristic function
  *
  * A trigger opens at the first sample above thr_on at or after skip and closes at the first
- * later sample below thr_off. A trigger still open at the end closes at the last sample.
+ * later sample below thr_off. A trigger still open at the end closes at the last sample. A
+ * trigger longer than max_len is force-closed, and the next one can open right after it.
  *
  * @param cft Characteristic function (e.g. STA/LTA ratio)
  * @param thr_on Opening threshold
