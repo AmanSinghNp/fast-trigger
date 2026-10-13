@@ -75,6 +75,18 @@ TEST(TriggerOnsets, MaxLenForceClosesLongTrigger) {
     EXPECT_EQ(windows[1].off, 6);
 }
 
+TEST(TriggerOnsets, MaxLenOnLongRunForceClosesEveryWindow) {
+    // Each window is force-closed after max_len samples, so the next one starts 11 samples later
+    const std::vector<double> cft(100000, 2.0);
+    const auto windows = run(cft, 1.5, 0.5, 10);
+    ASSERT_EQ(windows.size(), 9091u);
+    EXPECT_EQ(windows[0].on, 0);
+    EXPECT_EQ(windows[0].off, 10);
+    // The last window is cut short by the end of the trace
+    EXPECT_EQ(windows.back().on, 99990);
+    EXPECT_EQ(windows.back().off, 99999);
+}
+
 TEST(TriggerOnsets, MaxLenEqualToDurationKeepsNaturalClose) {
     const std::vector<double> cft{0.0, 2.0, 2.0, 0.0};
     const auto windows = run(cft, 1.5, 0.5, 2);

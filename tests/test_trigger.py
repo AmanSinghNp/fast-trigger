@@ -92,6 +92,22 @@ def test_max_len_larger_than_trace_has_no_effect():
     assert result.tolist() == [[1, 3]]
 
 
+def test_max_len_on_long_run_scans_each_sample_once():
+    # Every window is force-closed and the signal never drops below thr_off. Each window must
+    # close after max_len samples, not after a scan to the end of the trace, which is quadratic.
+    cft = np.full(1_000_000, 2.0)
+    start = time.perf_counter()
+    windows = trigger_onsets(cft, thr_on=1.5, thr_off=0.5, max_len=10)
+    elapsed = time.perf_counter() - start
+
+    assert windows.shape == (90_910, 2)
+    assert windows[0].tolist() == [0, 10]
+    assert windows[1].tolist() == [11, 21]
+    # The last window is cut short by the end of the trace
+    assert windows[-1].tolist() == [999_999, 999_999]
+    assert elapsed < 1.0
+
+
 def test_skip_prevents_early_opening():
     cft = [2.0, 2.0, 0.0, 2.0, 0.0]
     result = trigger_onsets(cft, thr_on=1.5, thr_off=0.5, skip=2)

@@ -29,19 +29,18 @@ std::vector<TriggerWindow> trigger_onsets(
         }
         const std::size_t on = i;
 
-        // Search for the closing sample, or close at the end of the trace
-        std::size_t off = n - 1;
-        std::size_t j = on + 1;
-        while (j < n && !(cft[j] < thr_off)) {
-            ++j;
+        // Search for the closing sample, never past the forced close at on + max_len or the end
+        // of the trace. Each sample is scanned once, so the total work stays linear.
+        std::size_t last = n - 1;
+        if (max_len > 0 && max_len < last - on) {
+            last = on + max_len;
         }
-        if (j < n) {
-            off = j;
+        std::size_t off = on + 1;
+        while (off <= last && !(cft[off] < thr_off)) {
+            ++off;
         }
-
-        // Force-close triggers that run longer than max_len
-        if (max_len > 0 && off - on > max_len) {
-            off = on + max_len;
+        if (off > last) {
+            off = last;
         }
 
         windows.push_back({static_cast<std::int64_t>(on), static_cast<std::int64_t>(off)});
