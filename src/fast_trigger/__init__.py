@@ -2,7 +2,12 @@
 
 __version__ = "0.1.0"
 
+import json
+import math
 import operator
+import os
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, TextIO
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -77,4 +82,110 @@ def trigger_onsets(
     )
 
 
-__all__ = ["__version__", "compute_sta_lta", "compute_sta_lta_batch", "trigger_onsets"]
+_PHASES = ("P", "S", "?")
+
+
+def extract_picks(
+    data: ArrayLike,
+    *,
+    stations: Sequence[str],
+    starttime: float,
+    sampling_rate: float,
+    sta_len: int,
+    lta_len: int,
+    thr_on: float,
+    thr_off: float,
+    phase: str = "P",
+    network: str | None = None,
+    max_len: int | None = None,
+) -> list[dict[str, Any]]:
+    """Pick records for every STA/LTA trigger window in a gather of traces.
+
+    data is (n_traces, n_samples) and stations names each trace. starttime is the epoch time
+    (seconds, UTC) of sample 0. sta_len and lta_len are in samples. The first lta_len samples
+    of each trace are skipped. Each record holds station, time (trigger on), end_time (trigger
+    off), phase, snr (largest STA/LTA value inside the window) and trace_index, plus network
+    when given. Records are sorted by time.
+    """
+    arr = np.asarray(data, dtype=np.float64, order="C")
+    if arr.ndim != 2:
+        raise ValueError("Expected 2D array")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("data must be finite")
+    stations = list(stations)
+    if len(stations) != arr.shape[0]:
+        raise ValueError("stations must have one entry per trace")
+    if not all(isinstance(station, str) for station in stations):
+        raise TypeError("stations must be strings")
+    starttime = float(starttime)
+    if not math.isfinite(starttime):
+        raise ValueError("starttime must be finite")
+    sampling_rate = float(sampling_rate)
+    # Negated comparison so that NaN is rejected too
+    if not (math.isfinite(sampling_rate) and sampling_rate > 0):
+        raise ValueError("sampling_rate must be > 0")
+    thr_on = float(thr_on)
+    # The STA/LTA ratio is never negative, so a negative threshold would give snr <= 0
+    if not thr_on >= 0:
+        raise ValueError("thr_on must be >= 0")
+    if phase not in _PHASES:
+        raise ValueError('phase must be "P", "S" or "?"')
+    if network is not None and not isinstance(network, str):
+        raise TypeError("network must be a string or None")
+    if arr.shape[0] == 0:
+        return []
+
+    cft = compute_sta_lta_batch(arr, sta_len=sta_len, lta_len=lta_len)
+    picks = []
+    for trace_index in range(arr.shape[0]):
+        windows = trigger_onsets(
+            cft[trace_index],
+            thr_on,
+            thr_off,
+            max_len=max_len,
+            skip=lta_len,
+        )
+        for on, off in windows.tolist():
+            pick: dict[str, Any] = {"station": stations[trace_index]}
+            if network is not None:
+                pick["network"] = network
+            pick["time"] = starttime + on / sampling_rate
+            pick["phase"] = phase
+            pick["snr"] = float(np.max(cft[trace_index, on : off + 1]))
+            pick["end_time"] = starttime + off / sampling_rate
+            pick["trace_index"] = trace_index
+            picks.append(pick)
+    picks.sort(key=lambda pick: (pick["time"], pick["trace_index"]))
+    return picks
+
+
+def write_picks_jsonl(
+    picks: Iterable[Mapping[str, Any]],
+    dest: str | os.PathLike[str] | TextIO,
+) -> int:
+    """Write pick records as JSON Lines to a path or an open text file. Returns the record count.
+
+    Values must be finite, since NaN and Infinity are not valid JSON.
+    """
+    if isinstance(dest, str | os.PathLike):
+        with open(dest, "w", encoding="utf-8") as handle:
+            return _write_json_lines(picks, handle)
+    return _write_json_lines(picks, dest)
+
+
+def _write_json_lines(picks: Iterable[Mapping[str, Any]], handle: TextIO) -> int:
+    count = 0
+    for pick in picks:
+        handle.write(json.dumps(pick, allow_nan=False) + "\n")
+        count += 1
+    return count
+
+
+__all__ = [
+    "__version__",
+    "compute_sta_lta",
+    "compute_sta_lta_batch",
+    "extract_picks",
+    "trigger_onsets",
+    "write_picks_jsonl",
+]
