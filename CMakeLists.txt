@@ -77,6 +77,7 @@ endfunction()
 # Core C++ library
 add_library(fast_trigger_core STATIC
     cpp/src/sta_lta.cpp
+    cpp/src/trigger.cpp
 )
 fast_trigger_enable_sanitizers(fast_trigger_core)
 
@@ -160,6 +161,7 @@ if(BUILD_TESTING)
 
     add_executable(fast_trigger_core_tests
         tests/cpp/sta_lta_test.cpp
+        tests/cpp/trigger_test.cpp
     )
     fast_trigger_enable_sanitizers(fast_trigger_core_tests)
     target_link_libraries(fast_trigger_core_tests PRIVATE
