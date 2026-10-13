@@ -121,6 +121,21 @@ def test_no_trigger_returns_empty_list():
     assert _extract(data, thr_on=1e6, thr_off=1e5) == []
 
 
+@pytest.mark.parametrize("scale", [1e-6, 1e-11, 1e-12, 1e-15, 1e-30])
+def test_picks_do_not_depend_on_amplitude_scale(scale):
+    # STA/LTA is a ratio, so a gather in counts or in tiny units gives the same picks
+    data = _synthetic_gather()
+    reference = _extract(data)
+    scaled = _extract(data * scale)
+
+    assert len(reference) == len(ONSETS)
+    assert [(pick["trace_index"], pick["time"], pick["end_time"]) for pick in scaled] == [
+        (pick["trace_index"], pick["time"], pick["end_time"]) for pick in reference
+    ]
+    for scaled_pick, reference_pick in zip(scaled, reference, strict=True):
+        assert scaled_pick["snr"] == pytest.approx(reference_pick["snr"], rel=1e-9)
+
+
 def test_max_len_limits_window_length():
     data = _synthetic_gather(onsets=[500], width=300)
     picks = _extract(data, max_len=50)
