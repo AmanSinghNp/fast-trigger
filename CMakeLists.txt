@@ -38,12 +38,15 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(nanobind)
 
-# Header-only mdspan fallback used when std::mdspan is unavailable.
+# Header-only mdspan fallback used when std::mdspan is unavailable. Only its headers are used, from
+# the source tree. SOURCE_SUBDIR names a directory that does not exist, so mdspan is fetched but
+# not added to the build, and its install rules stay out of the wheel.
 FetchContent_Declare(
     kokkos_mdspan
     GIT_REPOSITORY https://github.com/kokkos/mdspan.git
     GIT_TAG ${FAST_TRIGGER_MDSPAN_GIT_TAG}
     GIT_SHALLOW TRUE
+    SOURCE_SUBDIR headers-only
 )
 FetchContent_MakeAvailable(kokkos_mdspan)
 
@@ -144,6 +147,9 @@ install(TARGETS _fast_trigger_impl
     RUNTIME DESTINATION fast_trigger  # For Windows .pyd files
 )
 
+# C++ tests are opt-in (-DBUILD_TESTING=ON), so wheel builds do not fetch GoogleTest. The
+# option is declared first so that include(CTest) keeps this default instead of ON.
+option(BUILD_TESTING "Build the C++ tests" OFF)
 include(CTest)
 if(BUILD_TESTING)
     enable_testing()
@@ -153,6 +159,8 @@ if(BUILD_TESTING)
         GIT_REPOSITORY https://github.com/google/googletest.git
         GIT_TAG ${FAST_TRIGGER_GTEST_GIT_TAG}
     )
+    # Keep GoogleTest out of cmake --install, which the wheel build runs
+    option(INSTALL_GTEST "Install GoogleTest" OFF)
     FetchContent_MakeAvailable(googletest)
 
     if(FAST_TRIGGER_GTEST_GIT_TAG STREQUAL "main")

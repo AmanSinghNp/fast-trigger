@@ -19,7 +19,7 @@ Run these before opening a pull request:
 - `mypy`
 - `pytest -q`
 
-For C++ tests, configure and build with CMake, then run CTest.
+For C++ tests, configure with `-DBUILD_TESTING=ON` (off by default, so wheel builds skip GoogleTest), build, then run CTest.
 
 To clear local generated artifacts and caches, run:
 
