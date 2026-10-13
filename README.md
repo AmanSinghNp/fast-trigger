@@ -64,6 +64,7 @@ pytest -q tests
 - `compute_sta_lta_batch(data, sta_len=..., lta_len=...)` expects a **2D** numeric array with shape `(n_traces, n_samples)`.
 - Window rules: `sta_len > 0`, `lta_len > 0`, and `sta_len < lta_len`.
 - Invalid dimensions or invalid window lengths raise `ValueError` from the Python API.
+- `trigger_onsets(cft, thr_on, thr_off, *, max_len=None, skip=0)` expects a **1D** array and returns an `(n, 2)` int64 array of `[on, off]` sample indices, with the same semantics as ObsPy `trigger_onset`. Requires `thr_off <= thr_on`, `skip >= 0`, and `max_len > 0` when given.
 
 ## Robustness Testing
 
