@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 - `trigger_onsets` finds trigger windows in a characteristic function (ObsPy `trigger_onset` semantics, with `max_len` and `skip`). The scan runs in the C++ core and is bound via nanobind.
+- `extract_picks` runs STA/LTA on a 2D gather and returns pick records (station, time, end_time, phase, snr, trace_index, and network when given), sorted by time.
+- `write_picks_jsonl` writes pick records as JSON Lines to a path or an open text file and returns the record count.
 
 ## [0.1.0] - 2026-02-15
 

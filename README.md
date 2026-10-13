@@ -41,6 +41,33 @@ assert np.all(np.isfinite(sta_lta))
 assert np.all(np.isfinite(batch_sta_lta))
 ```
 
+## Pick Extraction
+
+`extract_picks` runs STA/LTA on a gather and returns one pick per trigger window. `write_picks_jsonl` writes the picks as JSON Lines, to a path or an open text file.
+
+```python
+import numpy as np
+import fast_trigger
+
+gather = np.random.default_rng(0).standard_normal((3, 2000))
+gather[1, 800:900] += 30.0  # synthetic arrival on the second trace
+
+picks = fast_trigger.extract_picks(
+    gather,
+    stations=["ST01", "ST02", "ST03"],
+    starttime=1_700_000_000.0,  # epoch seconds (UTC) of sample 0
+    sampling_rate=100.0,
+    sta_len=10,
+    lta_len=100,
+    thr_on=4.0,
+    thr_off=2.0,
+    network="XX",
+)
+n_written = fast_trigger.write_picks_jsonl(picks, "picks.jsonl")
+```
+
+Each record holds `station`, `time` (trigger on), `end_time` (trigger off), `phase`, `snr` (largest STA/LTA value inside the window) and `trace_index`. `network` is included when given. Records are sorted by `time`.
+
 ## Development
 
 Install editable mode with development and test dependencies:
@@ -65,6 +92,8 @@ pytest -q tests
 - Window rules: `sta_len > 0`, `lta_len > 0`, and `sta_len < lta_len`.
 - Invalid dimensions or invalid window lengths raise `ValueError` from the Python API.
 - `trigger_onsets(cft, thr_on, thr_off, *, max_len=None, skip=0)` expects a **1D** array and returns an `(n, 2)` int64 array of `[on, off]` sample indices, with the same semantics as ObsPy `trigger_onset`. Requires `thr_off <= thr_on`, `skip >= 0`, and `max_len > 0` when given.
+- `extract_picks(data, *, stations, starttime, sampling_rate, sta_len, lta_len, thr_on, thr_off, phase="P", network=None, max_len=None)` expects a **2D** finite array with one station per row and returns a list of pick dicts. `phase` is `"P"`, `"S"` or `"?"`. Requires `thr_on >= 0` (the STA/LTA ratio is never negative), `thr_off <= thr_on`, and a positive `sampling_rate`. Empty input (no traces) returns an empty list.
+- `write_picks_jsonl(picks, dest)` writes one JSON object per line to a path or a text file object and returns the number of records. Values must be finite, since NaN and Infinity are not valid JSON.
 
 ## Robustness Testing
 
