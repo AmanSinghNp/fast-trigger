@@ -27,7 +27,7 @@ find_package(Python QUIET COMPONENTS Development.SABIModule)
 # Fetch nanobind using FetchContent (official method for Windows)
 include(FetchContent)
 set(FAST_TRIGGER_NANOBIND_GIT_TAG "44ad9a9e5729abda24ef8dc9d76233d801e651e9" CACHE STRING "nanobind git tag/commit")
-set(FAST_TRIGGER_MDSPAN_GIT_TAG "96b13fbc66c1d53b3738246e54212ea3098213a9" CACHE STRING "kokkos/mdspan git tag/commit")
+set(FAST_TRIGGER_MDSPAN_GIT_TAG "mdspan-0.6.0" CACHE STRING "kokkos/mdspan git tag/commit")
 set(FAST_TRIGGER_GTEST_GIT_TAG "77f6bd3e75a2e7d3c67a024893417de42f58c418" CACHE STRING "googletest git tag/commit")
 
 FetchContent_Declare(
