@@ -52,7 +52,7 @@ def trigger_onsets(
     A trigger opens at the first sample above thr_on and closes at the first later sample below
     thr_off. A trigger still open at the end closes at the last sample. max_len (samples)
     force-closes longer triggers, and the next trigger can open right after one. Samples before
-    skip never open a trigger.
+    skip never open a trigger. NaN values in cft raise ValueError.
 
     This is not identical to ObsPy trigger_onset. ObsPy compares with >=, ends a trigger at the
     last sample at or above thr_off, and does not reopen after a max_len force-close while the
@@ -61,6 +61,9 @@ def trigger_onsets(
     arr = np.asarray(cft, dtype=np.float64, order="C")
     if arr.ndim != 1:
         raise ValueError("Expected 1D array")
+    # Comparisons with NaN are not reliable under -ffast-math, so reject NaN before the scan
+    if np.isnan(arr).any():
+        raise ValueError("cft must not contain NaN")
     thr_on = float(thr_on)
     thr_off = float(thr_off)
     # Negated comparison so that NaN thresholds are rejected too

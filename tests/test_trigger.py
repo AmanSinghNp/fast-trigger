@@ -154,6 +154,22 @@ def test_rejects_nan_thresholds():
         trigger_onsets([0.0, 2.0], thr_on=1.5, thr_off=float("nan"))
 
 
+@pytest.mark.parametrize(
+    "cft",
+    [[np.nan, 0.0, 0.0], [0.0, 2.0, np.nan, 0.0], [np.nan, np.nan]],
+)
+def test_rejects_nan_in_cft(cft):
+    # NaN is never above thr_on, so it must not open or extend a trigger
+    with pytest.raises(ValueError, match="cft must not contain NaN"):
+        trigger_onsets(cft, thr_on=1.5, thr_off=0.5)
+
+
+def test_accepts_infinite_values_in_cft():
+    cft = [0.0, np.inf, 2.0, 0.0, -np.inf, 2.0, 0.0]
+    result = trigger_onsets(cft, thr_on=1.5, thr_off=0.5)
+    assert result.tolist() == [[1, 3], [5, 6]]
+
+
 def test_rejects_negative_skip():
     with pytest.raises(ValueError, match="skip must be >= 0"):
         trigger_onsets([0.0, 2.0], 1.5, 0.5, skip=-1)
