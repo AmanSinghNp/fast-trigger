@@ -24,7 +24,7 @@ inline void validate_windows(size_t sta_len, size_t lta_len) {
 NB_MODULE(_fast_trigger_impl, m) {
     m.doc() = "Fast STA/LTA implementation in C++23";
 
-    // 1D version - FIXED memory ownership
+    // 1D version
     m.def("compute_sta_lta",
         [](nb::ndarray<const double, nb::shape<-1>, nb::c_contig> data,
            size_t sta_len,
@@ -58,7 +58,7 @@ NB_MODULE(_fast_trigger_impl, m) {
         "Compute STA/LTA ratio for 1D seismic trace"
     );
 
-    // 2D batch version - FIXED memory ownership
+    // 2D batch version
     m.def("compute_sta_lta_batch",
         [](nb::ndarray<const double, nb::shape<-1, -1>, nb::c_contig> data,
            size_t sta_len,
