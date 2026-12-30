@@ -4,7 +4,7 @@ Finds possible earthquake arrivals in recordings: STA/LTA, trigger windows and p
 
 An hour of 64 traces at 100 Hz, on 4 cores (Linux, x86-64):
 
-| Task | fast-trigger | ObsPy 1.5.0 |
+| Task | fast-trigger | ObsPy 1.5.2 |
 | :-- | --: | --: |
 | Recursive STA/LTA, all 64 traces | 30 ms | 144 ms |
 | Recursive STA/LTA, 1 trace | 0.7 ms | 0.8 ms |
