@@ -28,7 +28,9 @@ def compute_sta_lta(data, *, sta_len, lta_len):
     arr = np.asarray(data, dtype=np.float64, order="C")
     if arr.ndim != 1:
         raise ValueError("Expected 1D array")
-    return _compute_sta_lta_impl(arr, sta_len=sta_len, lta_len=lta_len)
+    out = np.empty(arr.shape)
+    _compute_sta_lta_impl(arr, sta_len=sta_len, lta_len=lta_len, out=out)
+    return out
 
 
 def compute_sta_lta_batch(data, *, sta_len, lta_len):
@@ -36,7 +38,9 @@ def compute_sta_lta_batch(data, *, sta_len, lta_len):
     arr = np.asarray(data, dtype=np.float64, order="C")
     if arr.ndim != 2:
         raise ValueError("Expected 2D array")
-    return _compute_sta_lta_batch_impl(arr, sta_len=sta_len, lta_len=lta_len)
+    out = np.empty(arr.shape)
+    _compute_sta_lta_batch_impl(arr, sta_len=sta_len, lta_len=lta_len, out=out)
+    return out
 
 
 def trigger_onsets(

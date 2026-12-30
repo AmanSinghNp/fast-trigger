@@ -38,4 +38,25 @@ std::vector<double> compute_sta_lta_batch(
     size_t lta_len
 );
 
+/**
+ * The same calculations, written to memory the caller provides. It need not be initialised.
+ *
+ * @param output Room for as many values as the input has
+ */
+void compute_sta_lta(
+    std::span<const double> data,
+    size_t sta_len,
+    size_t lta_len,
+    double* output
+);
+
+void compute_sta_lta_batch(
+    const double* data,
+    size_t n_traces,
+    size_t n_samples,
+    size_t sta_len,
+    size_t lta_len,
+    double* output
+);
+
 } // namespace fast_trigger

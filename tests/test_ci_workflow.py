@@ -32,10 +32,12 @@ def test_triggers_on_push_and_pull_request(ci):
     assert triggers["push"]["branches"] == ["main", "master"]
 
 
-def test_single_job_on_ubuntu_across_supported_pythons(ci):
+def test_single_job_on_every_supported_system_and_python(ci):
     assert list(ci["jobs"]) == ["lint-and-test"]
     job = ci["jobs"]["lint-and-test"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == "${{ matrix.os }}"
+    systems = ["ubuntu-latest", "macos-latest", "windows-latest"]
+    assert job["strategy"]["matrix"]["os"] == systems
     assert job["strategy"]["matrix"]["python-version"] == ["3.12", "3.13"]
 
 

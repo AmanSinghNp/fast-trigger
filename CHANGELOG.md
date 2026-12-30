@@ -12,6 +12,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - `write_picks_jsonl` writes pick records as JSON Lines to a path or an open text file and returns the record count.
 
 ### Changed
+- STA/LTA on many traces takes about half the time. Results go straight into a NumPy array instead of memory that was first filled with zeros.
+- CI also runs on macOS and Windows.
 - `compute_sta_lta_batch` no longer allocates memory inside its parallel loop. Running out of memory there would have ended the Python process instead of raising `MemoryError`.
 
 ### Removed
@@ -19,7 +21,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Documentation
 - `LICENSE` is now the exact Apache-2.0 text, so that GitHub and other tools recognize it.
-- The README says that only Linux is tested.
+- The README compares the speed with ObsPy. `benchmarks/compare_obspy.py` repeats the measurement.
 - The README no longer says the package is on PyPI, and shows how to install it from GitHub.
 - Lists the related tools and how picks feed Breccia.
 
