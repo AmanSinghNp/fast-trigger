@@ -74,8 +74,8 @@ std::vector<double> compute_sta_lta(
         sta = c_sta * abs_val + (1.0 - c_sta) * sta;
         lta = c_lta * abs_val + (1.0 - c_lta) * lta;
 
-        // Avoid division by zero
-        ratio[i] = (lta > 1e-10) ? (sta / lta) : 0.0;
+        // Avoid division by zero. The ratio is scale-invariant, so no absolute floor is applied.
+        ratio[i] = (lta > 0.0) ? (sta / lta) : 0.0;
     }
 
     return ratio;

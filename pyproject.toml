@@ -45,7 +45,7 @@ Changelog = "https://github.com/AmanSinghNp/fast-trigger/blob/main/CHANGELOG.md"
 Documentation = "https://github.com/AmanSinghNp/fast-trigger#readme"
 
 [tool.scikit-build]
-cmake.minimum-version = "3.31"
+cmake.version = ">=3.31"
 cmake.build-type = "Release"
 wheel.packages = ["src/fast_trigger"]
 sdist.include = [

@@ -55,6 +55,37 @@ TEST(StaLta, HandlesNearZeroInputWithoutNaN) {
     }
 }
 
+TEST(StaLta, ZeroInputGivesZeroRatio) {
+    const std::vector<double> input(64, 0.0);
+    const auto result = fast_trigger::compute_sta_lta(std::span<const double>(input), 2, 8);
+    ASSERT_EQ(result.size(), input.size());
+    for (double value : result) {
+        EXPECT_EQ(value, 0.0);
+    }
+}
+
+TEST(StaLta, RatioIsInvariantToAmplitudeScale) {
+    std::vector<double> input(256);
+    for (std::size_t i = 0; i < input.size(); ++i) {
+        const double step = static_cast<double>(i);
+        input[i] = 1.5 + std::sin(0.3 * step) + (i >= 128 ? 4.0 : 0.0);
+    }
+    const auto reference = fast_trigger::compute_sta_lta(std::span<const double>(input), 4, 32);
+
+    for (double scale : {1e-6, 1e-11, 1e-12, 1e-15}) {
+        std::vector<double> scaled(input.size());
+        for (std::size_t i = 0; i < input.size(); ++i) {
+            scaled[i] = input[i] * scale;
+        }
+        const auto result = fast_trigger::compute_sta_lta(std::span<const double>(scaled), 4, 32);
+
+        ASSERT_EQ(result.size(), reference.size());
+        for (std::size_t i = 0; i < result.size(); ++i) {
+            EXPECT_NEAR(result[i], reference[i], 1e-9) << "scale " << scale << " sample " << i;
+        }
+    }
+}
+
 TEST(StaLtaBatch, MatchesPerTraceScalarComputation) {
     const std::size_t n_traces = 3;
     const std::size_t n_samples = 8;
