@@ -11,10 +11,10 @@ High-performance seismic event detection using C++23.
 
 ## Installation
 
-Install from PyPI (recommended):
+fast-trigger is not on PyPI yet. Install it from GitHub, which needs a C++23 compiler such as GCC 13:
 
 ```bash
-pip install fast-trigger
+pip install git+https://github.com/AmanSinghNp/fast-trigger
 ```
 
 Install from a local source checkout:
@@ -67,6 +67,8 @@ n_written = fast_trigger.write_picks_jsonl(picks, "picks.jsonl")
 ```
 
 Each record holds `station`, `time` (trigger on), `end_time` (trigger off), `phase`, `snr` (largest STA/LTA value inside the window) and `trace_index`. `network` is included when given. Records are sorted by `time`.
+
+[Breccia](https://github.com/AmanSinghNp/breccia) reads this format and turns the picks into located earthquakes. To go from recordings to a catalog in one step, use `breccia detect`, which runs fast-trigger for you.
 
 ## Development
 
@@ -137,6 +139,15 @@ ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:strict_string_checks=1 \
 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
 pytest -q tests
 ```
+
+## Works with
+
+| Tool | What it does |
+| :-- | :-- |
+| [Breccia](https://github.com/AmanSinghNp/breccia) | Turns recordings or arrivals into located earthquakes. Uses fast-trigger |
+| [Basalt](https://github.com/AmanSinghNp/Basalt) | Removes noise from dense array recordings |
+| [torch-friction](https://github.com/AmanSinghNp/torch-friction) | Fault friction laws you can train through in PyTorch |
+| [seismic-linter](https://github.com/AmanSinghNp/seismic-linter) | Finds future data leaking into earthquake forecasting code |
 
 ## Links
 

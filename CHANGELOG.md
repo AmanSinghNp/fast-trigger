@@ -11,6 +11,10 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - `extract_picks` runs STA/LTA on a 2D gather and returns pick records (station, time, end_time, phase, snr, trace_index, and network when given), sorted by time.
 - `write_picks_jsonl` writes pick records as JSON Lines to a path or an open text file and returns the record count.
 
+### Documentation
+- The README no longer says the package is on PyPI, and shows how to install it from GitHub.
+- Lists the related tools and how picks feed Breccia.
+
 ## [0.1.0] - 2026-02-15
 
 ### Added
