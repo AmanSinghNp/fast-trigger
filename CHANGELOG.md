@@ -11,7 +11,15 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - `extract_picks` runs STA/LTA on a 2D gather and returns pick records (station, time, end_time, phase, snr, trace_index, and network when given), sorted by time.
 - `write_picks_jsonl` writes pick records as JSON Lines to a path or an open text file and returns the record count.
 
+### Changed
+- `compute_sta_lta_batch` no longer allocates memory inside its parallel loop. Running out of memory there would have ended the Python process instead of raising `MemoryError`.
+
+### Removed
+- The `benchmark` extra, which had no benchmarks behind it, and the old planning notes in `ROADMAP.md`.
+
 ### Documentation
+- `LICENSE` is now the exact Apache-2.0 text, so that GitHub and other tools recognize it.
+- The README says that only Linux is tested.
 - The README no longer says the package is on PyPI, and shows how to install it from GitHub.
 - Lists the related tools and how picks feed Breccia.
 

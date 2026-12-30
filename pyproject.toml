@@ -10,17 +10,19 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = {file = "LICENSE"}
 authors = [
-    {name = "amans"}
+    {name = "Aman Singh"}
 ]
 maintainers = [
-    {name = "amans"}
+    {name = "Aman Singh"}
 ]
 keywords = ["seismic", "sta-lta", "signal-processing", "earthquake", "nanobind", "cpp"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Apache Software License",
-    "Operating System :: OS Independent",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
@@ -34,8 +36,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8.0", "hypothesis>=6.0"]
-benchmark = ["asv>=0.6"]
-dev = ["pre-commit>=4.1", "ruff>=0.9", "mypy>=1.15"]
+dev = ["ruff>=0.9", "mypy>=1.15"]
 
 [project.urls]
 Homepage = "https://github.com/AmanSinghNp/fast-trigger"
@@ -53,7 +54,6 @@ sdist.include = [
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
-    "ROADMAP.md",
     "cpp/**",
     "src/fast_trigger/**",
     "tests/**",

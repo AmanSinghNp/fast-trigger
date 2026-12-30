@@ -7,8 +7,6 @@ Thanks for your interest in contributing.
 1. Create and activate a Python virtual environment.
 2. Install development dependencies:
    - `python -m pip install -e .[dev,test]`
-3. Install pre-commit hooks:
-   - `pre-commit install`
 
 ## Local checks
 
@@ -20,10 +18,6 @@ Run these before opening a pull request:
 - `pytest -q`
 
 For C++ tests, configure with `-DBUILD_TESTING=ON` (off by default, so wheel builds skip GoogleTest), build, then run CTest.
-
-To clear local generated artifacts and caches, run:
-
-- `powershell -ExecutionPolicy Bypass -File scripts/cleanup-local.ps1`
 
 ## Pull request guidelines
 

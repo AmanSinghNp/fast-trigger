@@ -7,7 +7,7 @@ High-performance seismic event detection using C++23.
 - **Maturity:** Alpha (`0.1.0`)
 - **Audience:** Science/Research
 - **Python:** 3.12+
-- **Platform support:** Linux, macOS, Windows
+- **Platform support:** Linux is tested on every change. macOS and Windows should work but are not tested yet
 
 ## Installation
 
@@ -75,7 +75,7 @@ Each record holds `station`, `time` (trigger on), `end_time` (trigger off), `pha
 Install editable mode with development and test dependencies:
 
 ```bash
-pip install -e ".[dev,test,benchmark]"
+pip install -e ".[dev,test]"
 ```
 
 Run local checks:
@@ -148,6 +148,10 @@ pytest -q tests
 | [Basalt](https://github.com/AmanSinghNp/Basalt) | Removes noise from dense array recordings |
 | [torch-friction](https://github.com/AmanSinghNp/torch-friction) | Fault friction laws you can train through in PyTorch |
 | [seismic-linter](https://github.com/AmanSinghNp/seismic-linter) | Finds future data leaking into earthquake forecasting code |
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
 
 ## Links
 

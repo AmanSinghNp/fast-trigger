@@ -1,9 +1,8 @@
 #include "fast_trigger/sta_lta.hpp"
 #include "fast_trigger/fast_trigger_mdspan.h"
 
-#include <algorithm>
 #include <cmath>
-#include <cstdint>
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
 
@@ -31,6 +30,32 @@ inline size_t checked_multiply(size_t lhs, size_t rhs) {
     return lhs * rhs;
 }
 
+// Writes the ratio of one trace into ratio. Allocates nothing and cannot throw, because the batch
+// version calls it inside an OpenMP region, where an escaping exception would end the process.
+inline void write_sta_lta(
+    const double* FAST_TRIGGER_RESTRICT data,
+    size_t n,
+    size_t sta_len,
+    size_t lta_len,
+    double* FAST_TRIGGER_RESTRICT ratio
+) noexcept {
+    const double c_sta = 1.0 / static_cast<double>(sta_len);
+    const double c_lta = 1.0 / static_cast<double>(lta_len);
+
+    // Both averages start at the first sample.
+    double sta = std::abs(data[0]);
+    double lta = sta;
+
+    for (size_t i = 0; i < n; ++i) {
+        const double abs_val = std::abs(data[i]);
+        sta = c_sta * abs_val + (1.0 - c_sta) * sta;
+        lta = c_lta * abs_val + (1.0 - c_lta) * lta;
+
+        // Avoid division by zero. The ratio is scale-invariant, so no absolute floor is applied.
+        ratio[i] = (lta > 0.0) ? (sta / lta) : 0.0;
+    }
+}
+
 }  // namespace
 
 std::vector<double> compute_sta_lta(
@@ -53,31 +78,8 @@ std::vector<double> compute_sta_lta(
         throw std::invalid_argument("Window lengths must not exceed trace length");
     }
 
-    std::vector<double> ratio(n, 0.0);
-
-    // Recursive coefficients
-    const double c_sta = 1.0 / sta_len;
-    const double c_lta = 1.0 / lta_len;
-
-    double sta = 0.0;
-    double lta = 0.0;
-
-    // Initialize with first sample
-    const double first_val = std::abs(data[0]);
-    sta = first_val;
-    lta = first_val;
-
-    for (size_t i = 0; i < n; ++i) {
-        const double abs_val = std::abs(data[i]);
-
-        // Recursive STA/LTA update
-        sta = c_sta * abs_val + (1.0 - c_sta) * sta;
-        lta = c_lta * abs_val + (1.0 - c_lta) * lta;
-
-        // Avoid division by zero. The ratio is scale-invariant, so no absolute floor is applied.
-        ratio[i] = (lta > 0.0) ? (sta / lta) : 0.0;
-    }
-
+    std::vector<double> ratio(n);
+    write_sta_lta(data.data(), n, sta_len, lta_len, ratio.data());
     return ratio;
 }
 
@@ -111,28 +113,17 @@ std::vector<double> compute_sta_lta_batch(
 
     std::vector<double> output(total_elements);
 
-    const auto* FAST_TRIGGER_RESTRICT input_data = data;
-    auto* FAST_TRIGGER_RESTRICT output_data = output.data();
-
-    compat::matrix_view<const double> input_view(input_data, n_traces, n_samples);
-    compat::matrix_view<double> output_view(output_data, n_traces, n_samples);
+    compat::matrix_view<const double> input_view(data, n_traces, n_samples);
+    compat::matrix_view<double> output_view(output.data(), n_traces, n_samples);
 
 #if defined(FAST_TRIGGER_HAS_OPENMP)
-#if defined(_MSC_VER)
 #pragma omp parallel for
-#else
-#pragma omp parallel for simd
-#endif
 #endif
     for (std::ptrdiff_t i = 0; i < static_cast<std::ptrdiff_t>(n_traces); ++i) {
         const size_t trace_idx = static_cast<size_t>(i);
-        const double* trace_in = &input_view[trace_idx, 0];
-        double* trace_out = &output_view[trace_idx, 0];
-
-        std::span<const double> input_span(trace_in, n_samples);
-        auto result = compute_sta_lta(input_span, sta_len, lta_len);
-
-        std::copy(result.begin(), result.end(), trace_out);
+        write_sta_lta(
+            &input_view[trace_idx, 0], n_samples, sta_len, lta_len, &output_view[trace_idx, 0]
+        );
     }
 
     return output;
