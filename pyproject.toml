@@ -1,14 +1,15 @@
 [build-system]
-requires = ["scikit-build-core>=0.10", "nanobind>=2.7.0"]
+requires = ["scikit-build-core>=0.11", "nanobind>=2.7.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
 name = "fast-trigger"
-version = "0.1.0"
+version = "0.2.0"
 description = "High-performance seismic event detection using C++23"
 readme = "README.md"
 requires-python = ">=3.12"
-license = {file = "LICENSE"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     {name = "Aman Singh"}
 ]
@@ -19,7 +20,6 @@ keywords = ["seismic", "sta-lta", "signal-processing", "earthquake", "nanobind",
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
@@ -27,6 +27,7 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: C++",
     "Topic :: Scientific/Engineering",
 ]
@@ -49,6 +50,8 @@ Documentation = "https://github.com/AmanSinghNp/fast-trigger#readme"
 cmake.version = ">=3.31"
 cmake.build-type = "Release"
 wheel.packages = ["src/fast_trigger"]
+# One wheel per system for Python 3.12 and everything after it
+wheel.py-api = "cp312"
 sdist.include = [
     "CMakeLists.txt",
     "README.md",
@@ -58,6 +61,7 @@ sdist.include = [
     "src/fast_trigger/**",
     "tests/**",
 ]
+sdist.exclude = [".github", "**/__pycache__", ".pytest_cache", ".hypothesis"]
 
 # Windows-specific overrides
 [[tool.scikit-build.overrides]]
@@ -98,9 +102,11 @@ ignore_missing_imports = true
 files = ["src/fast_trigger"]
 
 [tool.cibuildwheel]
-build = "cp312-* cp313-*"
+# The 3.12 wheel also fits later versions, which cibuildwheel then only tests
+build = "cp312-* cp313-* cp314-*"
 skip = "pp* *-musllinux_*"
-test-command = "python -c \"import numpy as np; import fast_trigger; x=np.array([0.0,1.0,-2.0,3.0],dtype=np.float64); y=fast_trigger.compute_sta_lta(x, sta_len=1, lta_len=2); b=np.vstack([x,x]); z=fast_trigger.compute_sta_lta_batch(b, sta_len=1, lta_len=2); assert y.shape==x.shape and z.shape==b.shape and np.all(np.isfinite(y)) and np.all(np.isfinite(z))\""
+test-extras = ["test"]
+test-command = "pytest -q {project}/tests"
 build-verbosity = 1
 
 [tool.cibuildwheel.linux]

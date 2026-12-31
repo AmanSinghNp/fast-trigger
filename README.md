@@ -14,20 +14,18 @@ The gain on many traces comes mostly from using all cores and fewer memory pages
 
 ## Project Status
 
-- **Maturity:** Alpha (`0.1.0`)
+- **Maturity:** Alpha
 - **Audience:** Science/Research
 - **Python:** 3.12+
 - **Platform support:** Linux, macOS and Windows are tested on every change
 
 ## Installation
 
-fast-trigger is not on PyPI yet. Install it from GitHub, which needs a C++23 compiler such as GCC 13, recent Xcode or Visual Studio 2022:
-
 ```bash
-pip install git+https://github.com/AmanSinghNp/fast-trigger
+pip install fast-trigger
 ```
 
-Install from a local source checkout:
+To build it from a source checkout, you need a C++23 compiler such as GCC 13, recent Xcode or Visual Studio 2022:
 
 ```bash
 pip install .
@@ -161,11 +159,11 @@ pytest -q tests
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/AmanSinghNp/fast-trigger/blob/main/LICENSE).
 
 ## Links
 
-- [Changelog](CHANGELOG.md)
-- [Security policy](SECURITY.md)
+- [Changelog](https://github.com/AmanSinghNp/fast-trigger/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/AmanSinghNp/fast-trigger/blob/main/SECURITY.md)
 - [Repository](https://github.com/AmanSinghNp/fast-trigger)
 - [Issues](https://github.com/AmanSinghNp/fast-trigger/issues)
