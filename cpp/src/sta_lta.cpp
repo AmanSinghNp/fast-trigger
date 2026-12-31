@@ -58,10 +58,11 @@ inline void write_sta_lta(
 
 }  // namespace
 
-std::vector<double> compute_sta_lta(
+void compute_sta_lta(
     std::span<const double> data,
     size_t sta_len,
-    size_t lta_len
+    size_t lta_len,
+    double* output
 ) {
     const size_t n = data.size();
 
@@ -78,19 +79,18 @@ std::vector<double> compute_sta_lta(
         throw std::invalid_argument("Window lengths must not exceed trace length");
     }
 
-    std::vector<double> ratio(n);
-    write_sta_lta(data.data(), n, sta_len, lta_len, ratio.data());
-    return ratio;
+    write_sta_lta(data.data(), n, sta_len, lta_len, output);
 }
 
-std::vector<double> compute_sta_lta_batch(
+void compute_sta_lta_batch(
     const double* data,
     size_t n_traces,
     size_t n_samples,
     size_t sta_len,
-    size_t lta_len
+    size_t lta_len,
+    double* output
 ) {
-    if (data == nullptr) {
+    if (data == nullptr || output == nullptr) {
         throw std::invalid_argument("Input pointer must not be null");
     }
     if (n_traces == 0 || n_samples == 0) {
@@ -111,10 +111,8 @@ std::vector<double> compute_sta_lta_batch(
         throw std::length_error("Batch dimensions exceed supported parallel index range");
     }
 
-    std::vector<double> output(total_elements);
-
     compat::matrix_view<const double> input_view(data, n_traces, n_samples);
-    compat::matrix_view<double> output_view(output.data(), n_traces, n_samples);
+    compat::matrix_view<double> output_view(output, n_traces, n_samples);
 
 #if defined(FAST_TRIGGER_HAS_OPENMP)
 #pragma omp parallel for
@@ -125,7 +123,27 @@ std::vector<double> compute_sta_lta_batch(
             &input_view[trace_idx, 0], n_samples, sta_len, lta_len, &output_view[trace_idx, 0]
         );
     }
+}
 
+std::vector<double> compute_sta_lta(
+    std::span<const double> data,
+    size_t sta_len,
+    size_t lta_len
+) {
+    std::vector<double> output(data.size());
+    compute_sta_lta(data, sta_len, lta_len, output.data());
+    return output;
+}
+
+std::vector<double> compute_sta_lta_batch(
+    const double* data,
+    size_t n_traces,
+    size_t n_samples,
+    size_t sta_len,
+    size_t lta_len
+) {
+    std::vector<double> output(checked_multiply(n_traces, n_samples));
+    compute_sta_lta_batch(data, n_traces, n_samples, sta_len, lta_len, output.data());
     return output;
 }
 

@@ -1,17 +1,27 @@
 # fast-trigger
 
-High-performance seismic event detection using C++23.
+Finds possible earthquake arrivals in recordings: STA/LTA, trigger windows and picks, with a C++23 core for Python.
+
+An hour of 64 traces at 100 Hz, on 4 cores (Linux, x86-64):
+
+| Task | fast-trigger | ObsPy 1.5.2 |
+| :-- | --: | --: |
+| Recursive STA/LTA, all 64 traces | 30 ms | 144 ms |
+| Recursive STA/LTA, 1 trace | 0.7 ms | 0.8 ms |
+| Trigger on and off times, 1 trace | 0.4 ms | 2.2 ms |
+
+The gain on many traces comes mostly from using all cores and fewer memory pages. For one trace, ObsPy is as fast. `python benchmarks/compare_obspy.py` repeats this.
 
 ## Project Status
 
 - **Maturity:** Alpha (`0.1.0`)
 - **Audience:** Science/Research
 - **Python:** 3.12+
-- **Platform support:** Linux is tested on every change. macOS and Windows should work but are not tested yet
+- **Platform support:** Linux, macOS and Windows are tested on every change
 
 ## Installation
 
-fast-trigger is not on PyPI yet. Install it from GitHub, which needs a C++23 compiler such as GCC 13:
+fast-trigger is not on PyPI yet. Install it from GitHub, which needs a C++23 compiler such as GCC 13, recent Xcode or Visual Studio 2022:
 
 ```bash
 pip install git+https://github.com/AmanSinghNp/fast-trigger
