@@ -52,16 +52,7 @@ cmake.build-type = "Release"
 wheel.packages = ["src/fast_trigger"]
 # One wheel per system for Python 3.12 and everything after it
 wheel.py-api = "cp312"
-sdist.include = [
-    "CMakeLists.txt",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md",
-    "cpp/**",
-    "src/fast_trigger/**",
-    "tests/**",
-]
-sdist.exclude = [".github", "**/__pycache__", ".pytest_cache", ".hypothesis"]
+sdist.exclude = [".github"]
 
 # Windows-specific overrides
 [[tool.scikit-build.overrides]]
