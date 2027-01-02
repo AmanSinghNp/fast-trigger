@@ -1,6 +1,6 @@
 """fast-trigger: High-performance seismic event detection"""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 import json
 import math
