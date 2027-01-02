@@ -6,7 +6,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-31
+## [0.2.0] - 2027-01-02
 
 ### Added
 - `trigger_onsets` finds trigger windows in a characteristic function (strict thresholds, modelled on ObsPy `trigger_onset`, with `max_len` and `skip`). The scan runs in the C++ core and is bound via nanobind.
